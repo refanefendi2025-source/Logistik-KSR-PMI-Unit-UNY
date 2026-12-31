@@ -1168,13 +1168,14 @@
         : state.users.filter(u => String(u.status || "Aktif").toLowerCase() === filter.toLowerCase());
 
       if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-gray-400">Belum ada data user.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-gray-400">Belum ada data user.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = data.map(u => {
+        const idUser = String(u.id_user || "-");
+        const safeId = idUser.replace(/'/g, "\\'");
         const nia = String(u.nia || "-");
-        const safeNia = nia.replace(/'/g, "\\'");
         const status = String(u.status || "Aktif");
         const role = String(u.role || "Anggota");
         const badge = {
@@ -1185,20 +1186,20 @@
 
         let aksiHtml = `<div class="flex flex-wrap justify-center items-center gap-1">`;
         if (status.toLowerCase() === "pending") {
-          aksiHtml += `<button onclick="ubahStatusUser('${safeNia}', 'Aktif', '${role}')" class="px-2 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700">Setujui</button>`;
+          aksiHtml += `<button onclick="ubahStatusUser('${safeId}', 'Aktif', '${role}')" class="px-2 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700">Setujui</button>`;
         }
         if (isSuper) {
           if (status.toLowerCase() !== "nonaktif") {
-            aksiHtml += `<button onclick="ubahStatusUser('${safeNia}', 'Nonaktif', '${role}')" class="px-2 py-1 bg-yellow-600 text-white rounded text-xs hover:bg-yellow-700">Nonaktifkan</button>`;
+            aksiHtml += `<button onclick="ubahStatusUser('${safeId}', 'Nonaktif', '${role}')" class="px-2 py-1 bg-yellow-600 text-white rounded text-xs hover:bg-yellow-700">Nonaktifkan</button>`;
           } else {
-            aksiHtml += `<button onclick="ubahStatusUser('${safeNia}', 'Aktif', '${role}')" class="px-2 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700">Aktifkan</button>`;
+            aksiHtml += `<button onclick="ubahStatusUser('${safeId}', 'Aktif', '${role}')" class="px-2 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700">Aktifkan</button>`;
           }
-          aksiHtml += `<button onclick="hapusUser('${safeNia}')" title="Hapus User" class="px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700"><i class="fa-solid fa-trash"></i></button>`;
+          aksiHtml += `<button onclick="hapusUser('${safeId}')" title="Hapus User" class="px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700"><i class="fa-solid fa-trash"></i></button>`;
         }
         aksiHtml += `</div>`;
 
         const roleCell = isSuper
-          ? `<select onchange="ubahStatusUser('${safeNia}', '${status}', this.value)" class="border border-gray-300 rounded px-2 py-1 text-xs bg-white">
+          ? `<select onchange="ubahStatusUser('${safeId}', '${status}', this.value)" class="border border-gray-300 rounded px-2 py-1 text-xs bg-white">
                <option value="Anggota" ${role === "Anggota" ? "selected" : ""}>Anggota</option>
                <option value="Admin" ${role === "Admin" ? "selected" : ""}>Admin</option>
                <option value="Super Admin" ${role === "Super Admin" ? "selected" : ""}>Super Admin</option>
@@ -1207,6 +1208,7 @@
 
         return `
           <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 font-mono text-xs font-semibold text-gray-700">${idUser}</td>
             <td class="px-4 py-3 font-mono text-xs text-gray-600">${nia}</td>
             <td class="px-4 py-3 font-medium text-gray-800">${u.nama || "-"}</td>
             <td class="px-4 py-3 text-xs text-gray-600">${u.no_hp || "-"}</td>
@@ -1217,18 +1219,18 @@
       }).join("");
     }
 
-    async function ubahStatusUser(nia, statusBaru, roleBaru) {
-      if (!confirm(`Perbarui akun NIA "${nia}" menjadi Status: ${statusBaru} | Role: ${roleBaru}?`)) return;
-      const res = await postData("update_user_status", { nia, status: statusBaru, role: roleBaru });
+    async function ubahStatusUser(idUser, statusBaru, roleBaru) {
+      if (!confirm(`Perbarui akun "${idUser}" menjadi Status: ${statusBaru} | Role: ${roleBaru}?`)) return;
+      const res = await postData("update_user_status", { id_user: idUser, status: statusBaru, role: roleBaru });
       if (res.status === "success") await refreshAllData();
       else alert("Gagal memperbarui user: " + (res.message || "Coba lagi."));
     }
 
-    async function hapusUser(nia) {
-      if (!confirm(`Yakin ingin MENGHAPUS permanen user dengan NIA "${nia}"?`)) return;
+    async function hapusUser(idUser) {
+      if (!confirm(`Yakin ingin MENGHAPUS permanen user "${idUser}"?`)) return;
       const loader = document.getElementById("global-loading");
       loader.classList.remove("hidden");
-      const res = await postData("delete_user", { nia });
+      const res = await postData("delete_user", { id_user: idUser });
       if (res.status === "success") await refreshAllData();
       else {
         alert("Gagal menghapus user: " + (res.message || "Coba lagi."));
