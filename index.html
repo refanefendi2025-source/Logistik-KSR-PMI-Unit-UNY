@@ -507,6 +507,19 @@
 
         <!-- TAB 5: BMHP -->
         <section id="tab-bmhp" class="tab-content hidden space-y-4">
+         <!-- Form Tambah Batch / Stok Masuk BMHP -->
+          <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
+            <h3 class="font-bold text-gray-800 mb-3 text-sm">Tambah Batch Obat / BMHP Baru (Stok Masuk)</h3>
+            <form id="formAddBmhp" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <input type="text" id="b_nama" required placeholder="Nama Obat / BMHP" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+              <input type="date" id="b_exp" required class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+              <input type="text" id="b_asal" required placeholder="Asal (Beli / Hibah)" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+              <input type="number" id="b_masuk" min="1" required placeholder="Jml Masuk" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+              <button type="submit" class="bg-red-700 hover:bg-red-800 text-white rounded-lg px-4 py-1.5 text-sm font-semibold transition">
+                Simpan Batch
+              </button>
+            </form>
+          </div> 
           <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="p-4 border-b border-gray-200">
               <h3 class="font-bold text-gray-800">Daftar Sirkulasi Batch Obat & BMHP</h3>
@@ -522,10 +535,11 @@
                     <th class="px-4 py-3">Masuk</th>
                     <th class="px-4 py-3">Keluar</th>
                     <th class="px-4 py-3">Balance</th>
+                    <th class="px-4 py-3 text-center">Pakai / Keluar</th>
                   </tr>
                 </thead>
                 <tbody id="table-bmhp" class="divide-y divide-gray-100">
-                  <tr><td colspan="7" class="text-center py-6 text-gray-400">Memuat data...</td></tr>
+                  <tr><td colspan="8" class="text-center py-6 text-gray-400">Memuat data...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1303,21 +1317,7 @@
             </tr>`).join("");
     }
 
-    function renderBMHP() {
-      const tbody = document.getElementById("table-bmhp");
-      tbody.innerHTML = state.batch_obat.length === 0
-        ? `<tr><td colspan="7" class="text-center py-6 text-gray-400">Belum ada data batch obat / BMHP.</td></tr>`
-        : state.batch_obat.map(b => `
-            <tr class="hover:bg-gray-50">
-              <td class="px-4 py-2.5 font-mono text-xs">${b.id_batch || "-"}</td>
-              <td class="px-4 py-2.5 font-medium">${b.nama_obat || "-"}</td>
-              <td class="px-4 py-2.5 text-xs">${b.expired_date || "-"}</td>
-              <td class="px-4 py-2.5 text-xs">${b.asal || "-"}</td>
-              <td class="px-4 py-2.5 text-xs">${b.masuk ?? 0}</td>
-              <td class="px-4 py-2.5 text-xs">${b.keluar ?? 0}</td>
-              <td class="px-4 py-2.5 text-xs font-bold">${b.balance ?? 0}</td>
-            </tr>`).join("");
-    }
+    
 
     function renderBuang() {
       const tbody = document.getElementById("table-buang");
