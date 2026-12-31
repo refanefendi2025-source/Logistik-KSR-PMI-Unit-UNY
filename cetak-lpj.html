@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cetak Lampiran LPJ • KSR PMI Unit UNY</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { font-family: "Times New Roman", Times, serif; }
+    .lpj-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    .lpj-table th, .lpj-table td { border: 1px solid #000; padding: 6px 8px; }
+    .lpj-table th { text-align: center; font-weight: bold; }
+  </style>
+</head>
+<body class="bg-gray-100 text-black p-4 sm:p-8">
+
+  <!-- Kontrol Atas (Otomatis hilang saat di-Print / Save PDF) -->
+  <div class="no-print max-w-5xl mx-auto bg-white p-4 rounded-xl shadow mb-6 flex flex-wrap items-center justify-between gap-3 font-sans">
+    <div class="flex items-center gap-3">
+      <a href="dashboard.html" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg text-sm font-semibold">
+        ← Kembali ke Dashboard
+      </a>
+      <select id="pilih-lampiran" onchange="renderLampiran()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+        <option value="inventaris">1. Inventaris Logistik (Awal vs Akhir)</option>
+        <option value="peminjaman">2. Sirkulasi Peminjaman Barang Rumah Tangga</option>
+        <option value="buang">3. Daftar Buang Barang</option>
+      </select>
+    </div>
+    <button onclick="window.print()" class="bg-red-700 hover:bg-red-800 text-white px-5 py-2 rounded-lg text-sm font-bold shadow">
+      🖨️ Cetak / Simpan PDF
+    </button>
+  </div>
+
+  <!-- Lembar Dokumen LPJ -->
+  <div class="max-w-5xl mx-auto bg-white p-8 sm:p-12 shadow-md">
+    <h1 id="lpj-title" class="text-center font-bold text-lg uppercase mb-4">INVENTARIS LOGISTIK</h1>
+    
+    <div id="lpj-content">
+      <p class="text-center text-gray-500 py-10 font-sans">Memuat data dari Google Sheets...</p>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let lpjData = { inventaris: [], peminjaman: [], buang: [] };
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const [inv, pinjam, buang] = await Promise.all([
+        getData("inventaris"),
+        getData("peminjaman"),
+        getData("buang_barang")
+      ]);
+      lpjData = { inventaris: inv, peminjaman: pinjam, buang: buang };
+      renderLampiran();
+    });
+
+    function renderLampiran() {
+      const jenis = document.getElementById("pilih-lampiran").value;
+      const titleEl = document.getElementById("lpj-title");
+      const contentEl = document.getElementById("lpj-content");
+
+      if (jenis === "inventaris") {
+        titleEl.textContent = "INVENTARIS LOGISTIK";
+        contentEl.innerHTML = `
+          <table class="lpj-table">
+            <thead>
+              <tr>
+                <th rowspan="2">NO.</th>
+                <th rowspan="2">KLASIFIKASI</th>
+                <th rowspan="2">NAMA BARANG</th>
+                <th rowspan="2">NOMOR INVENTARIS</th>
+                <th colspan="3">INVENT AWAL</th>
+                <th colspan="3">INVENT AKHIR</th>
+              </tr>
+              <tr>
+                <th>JML</th><th>KONDISI</th><th>KET</th>
+                <th>JML</th><th>KONDISI</th><th>KET</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lpjData.inventaris.map((item, idx) => `
+                <tr>
+                  <td class="text-center">${idx + 1}.</td>
+                  <td>${item.klasifikasi || ''}</td>
+                  <td>${item.nama_barang || ''}</td>
+                  <td>${item.kode_inventaris || ''}</td>
+                  <td class="text-center">${item.jml_awal || 0}</td>
+                  <td class="text-center">${item.kondisi_awal || '-'}</td>
+                  <td>${item.ket_awal || ''}</td>
+                  <td class="text-center">${item.jml_akhir || 0}</td>
+                  <td class="text-center">${item.kondisi_akhir || '-'}</td>
+                  <td>${item.ket_akhir || ''}</td>
+                </tr>
+              `).join("") || `<tr><td colspan="10" class="text-center">Tidak ada data</td></tr>`}
+            </tbody>
+          </table>
+        `;
+      } else if (jenis === "peminjaman") {
+        titleEl.textContent = "LAMPIRAN SIRKULASI PEMINJAMAN BARANG RUMAH TANGGA";
+        contentEl.innerHTML = `
+          <table class="lpj-table">
+            <thead>
+              <tr>
+                <th>TANGGAL PEMINJAMAN</th>
+                <th>NAMA BARANG</th>
+                <th>JUMLAH</th>
+                <th>PEMINJAMAN</th>
+                <th>TANGGAL PENGEMBALIAN</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lpjData.peminjaman.map(p => `
+                <tr>
+                  <td class="text-center">${p.tgl_pinjam || ''}</td>
+                  <td>${p.nama_barang || ''}</td>
+                  <td class="text-center">${p.jumlah || '-'}</td>
+                  <td class="text-center">${p.peminjam || ''}</td>
+                  <td class="text-center">${p.tgl_kembali || ''}</td>
+                </tr>
+              `).join("") || `<tr><td colspan="5" class="text-center">Tidak ada data</td></tr>`}
+            </tbody>
+          </table>
+        `;
+      } else if (jenis === "buang") {
+        titleEl.textContent = "DAFTAR BUANG BARANG";
+        contentEl.innerHTML = `
+          <table class="lpj-table">
+            <thead>
+              <tr>
+                <th>NO.</th>
+                <th>NAMA BARANG</th>
+                <th>NOMOR INVENTARIS</th>
+                <th>JUMLAH</th>
+                <th>GAMBAR / BUKTI</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lpjData.buang.map((d, idx) => `
+                <tr>
+                  <td class="text-center">${idx + 1}.</td>
+                  <td class="text-center">${d.nama_barang || ''}</td>
+                  <td>${d.no_inventaris || ''}</td>
+                  <td class="text-center">${d.jumlah || 0}</td>
+                  <td class="text-center">${d.link_foto ? `<a href="${d.link_foto}" target="_blank">Lihat Foto Bukti</a>` : '-'}</td>
+                </tr>
+              `).join("") || `<tr><td colspan="5" class="text-center">Tidak ada data</td></tr>`}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
