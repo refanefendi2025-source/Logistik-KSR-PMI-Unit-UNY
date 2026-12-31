@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logistik KSR PMI Unit UNY</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome untuk ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+
+  <!-- Navbar -->
+  <header class="bg-red-700 text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <img src="assets/logo-ksr.png" alt="Logo KSR" class="h-10 w-10 bg-white rounded-full p-1 object-contain"
+             onerror="this.outerHTML='<div class=\'h-10 w-10 bg-white rounded-full flex items-center justify-center\'><i class=\'fa-solid fa-kit-medical text-red-700 text-xl\'></i></div>'">
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Logistik KSR PMI</h1>
+          <p class="text-xs text-red-100">Unit UNY • Periode 2026</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center space-x-4">
+        <a href="#katalog" class="hidden sm:inline-block text-sm font-medium hover:text-red-200 transition">Katalog</a>
+        <a href="#form-pinjam" class="hidden sm:inline-block text-sm font-medium hover:text-red-200 transition">Ajukan Pinjam</a>
+        <a href="#cek-status" class="hidden sm:inline-block text-sm font-medium hover:text-red-200 transition">Cek Status</a>
+        <a href="login.html" class="bg-white text-red-700 px-4 py-1.5 rounded-lg text-sm font-bold shadow hover:bg-gray-100 transition flex items-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Login Admin</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-r from-red-700 to-red-600 text-white py-12 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+      <h2 class="text-3xl sm:text-4xl font-extrabold mb-3">Sistem Inventaris & Peminjaman Logistik</h2>
+      <p class="text-red-100 text-sm sm:text-base max-w-2xl mx-auto mb-6">
+        Layanan peminjaman alat operasional serta permintaan barang habis pakai dan obat-obatan untuk kegiatan internal KSR PMI maupun pihak eksternal.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="#form-pinjam" class="bg-white text-red-700 px-6 py-2.5 rounded-lg font-bold shadow hover:bg-gray-100 transition">
+          <i class="fa-solid fa-file-signature mr-1"></i> Ajukan Peminjaman
+        </a>
+        <a href="#katalog" class="border border-white text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-red-800 transition">
+          <i class="fa-solid fa-boxes-stacked mr-1"></i> Lihat Katalog Alat
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow w-full">
+
+    <!-- Section 1: Katalog Barang -->
+    <section id="katalog" class="mb-14 scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div>
+          <h3 class="text-2xl font-bold text-gray-800">Katalog Logistik</h3>
+          <p class="text-sm text-gray-500">Hanya menampilkan barang yang tersedia untuk dipinjamkan / diminta.</p>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative">
+            <i class="fa-solid fa-search absolute left-3 top-3 text-gray-400 text-sm"></i>
+            <input type="text" id="search-input" placeholder="Cari nama atau kode..."
+              class="pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none w-full sm:w-56">
+          </div>
+          <select id="filter-klasifikasi" class="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-red-500 focus:outline-none">
+            <option value="ALL">Semua Klasifikasi</option>
+            <option value="Elektronik">Elektronik</option>
+            <option value="Mebeler">Mebeler</option>
+            <option value="Peralatan Makan">Peralatan Makan</option>
+            <option value="Perabot">Perabot</option>
+            <option value="Perangkat Dinding">Perangkat Dinding</option>
+            <option value="Piala">Piala</option>
+            <option value="Plakat">Plakat</option>
+            <option value="Perlengkapan Kesehatan">Perlengkapan Kesehatan</option>
+            <option value="Kerumahtanggaan">Kerumahtanggaan</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tab Pilihan Kategori -->
+      <div class="flex border-b border-gray-200 mb-6 overflow-x-auto">
+        <button id="tab-inventaris" class="px-5 py-2.5 text-sm font-bold border-b-2 border-red-700 text-red-700 whitespace-nowrap">
+          <i class="fa-solid fa-toolbox mr-1"></i> Inventaris (Bisa Dipinjamkan)
+        </button>
+        <button id="tab-bmhp" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap">
+          <i class="fa-solid fa-kit-medical mr-1"></i> Habis Pakai & Obat
+        </button>
+      </div>
+
+      <!-- State Loading -->
+      <div id="loading" class="text-center py-12 text-gray-500">
+        <i class="fa-solid fa-circle-notch fa-spin text-3xl text-red-600 mb-3"></i>
+        <p class="text-sm">Memuat data katalog dari Google Sheets...</p>
+      </div>
+
+      <!-- Grid Katalog -->
+      <div id="katalog-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- Section 2: Form Pengajuan Peminjaman -->
+    <section id="form-pinjam" class="bg-white p-6 sm:p-8 rounded-xl shadow-sm border border-gray-200 mb-14 scroll-mt-20">
+      <div class="border-b pb-4 mb-6">
+        <h3 class="text-2xl font-bold text-gray-800">Form Pengajuan Peminjaman</h3>
+        <p class="text-sm text-gray-500 mt-1">Isi data dengan lengkap. Untuk peminjam <strong>Eksternal</strong>, wajib melampirkan link surat permohonan (Google Drive).</p>
+      </div>
+
+      <form id="borrowForm" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Jenis Peminjam <span class="text-red-600">*</span></label>
+          <select id="jenis" class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-red-500 focus:outline-none" required>
+            <option value="Internal">Internal (Anggota / Tugas KSR)</option>
+            <option value="Eksternal">Eksternal (UKM / Panitia / Instansi Luar)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Peminjam / Instansi <span class="text-red-600">*</span></label>
+          <input type="text" id="peminjam" placeholder="Contoh: Nanda / Panitia PAB / BSO BK"
+            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Nomor WhatsApp PJ <span class="text-red-600">*</span></label>
+          <input type="tel" id="wa_pj" placeholder="Contoh: 081234567890"
+            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-
