@@ -35,7 +35,7 @@
           </div>
           <div>
             <p class="font-bold text-green-900 text-sm">Akses Anggota Aktif: <span id="member-banner-name">-</span></p>
-            <p class="text-xs text-green-700">Anda dapat meminjam <b>semua barang tanpa terkecuali</b>. Peminjaman otomatis disetujui (<b>Dipinjam</b> jika hari ini / <b>Booking</b> jika jadwal mendatang).</p>
+            <p class="text-xs text-green-700">Anda dapat meminjam <b>semua barang tanpa terkecuali</b>.  otomatis disetujui (<b>Dipinjam</b> jika hari ini / <b>Booking</b> jika jadwal mendatang).</p>
           </div>
         </div>
         <button onclick="logout()" class="text-xs bg-white hover:bg-red-50 text-red-700 border border-red-200 px-3 py-1.5 rounded-lg font-semibold transition self-start sm:self-auto">
@@ -425,13 +425,14 @@
                     <th class="px-4 py-3">Kode</th>
                     <th class="px-4 py-3">Jenis / Peminjam</th>
                     <th class="px-4 py-3">Barang</th>
-                    <th class="px-4 py-3">Tgl Pinjam - Kembali</th>
+                    <th class="px-4 py-3">Jadwal Pinjam - Kembali</th>
+                    <th class="px-4 py-3">Waktu Real (Ambil / Kembali)</th>
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="table-peminjaman" class="divide-y divide-gray-100">
-                  <tr><td colspan="6" class="text-center py-6 text-gray-400">Memuat data...</td></tr>
+                  <tr><td colspan="7" class="text-center py-6 text-gray-400">Memuat data...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1092,11 +1093,13 @@
       const data = filter === "ALL" ? state.peminjaman : state.peminjaman.filter(p => String(p.status).toLowerCase() === filter.toLowerCase());
 
       if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-gray-400">Belum ada data peminjaman.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-gray-400">Belum ada data peminjaman.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = data.map(p => {
+        const kode = String(p.kode_trx || "-");
+        const safeKode = kode.replace(/'/g, "\\'");
         const status = p.status || "Pending";
         const badge = {
           "Pending": "bg-yellow-100 text-yellow-700",
@@ -1106,16 +1109,34 @@
           "Ditolak": "bg-red-100 text-red-700"
         }[status] || "bg-gray-100 text-gray-700";
 
+        const ambilVal = p.tgl_ambil_real || "";
+        const kembaliVal = p.tgl_kembali_real || "";
+
+        const waktuRealHtml = `
+          <div class="space-y-1.5 text-xs min-w-[170px]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-gray-500">Ambil:</span>
+              <input type="date" id="ambil_${kode}" value="${ambilVal}" class="border border-gray-300 rounded px-1.5 py-0.5 text-[11px] bg-white">
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-gray-500">Kembali:</span>
+              <input type="date" id="kembali_${kode}" value="${kembaliVal}" class="border border-gray-300 rounded px-1.5 py-0.5 text-[11px] bg-white">
+            </div>
+            <button type="button" onclick="simpanWaktuReal('${safeKode}')" class="w-full py-1 bg-gray-800 hover:bg-gray-900 text-white rounded text-[11px] font-semibold transition">
+              Simpan Waktu Real
+            </button>
+          </div>`;
+
         let aksiHtml = `<div class="flex justify-center items-center gap-1">`;
         if (status === "Pending") {
-          aksiHtml += `<button onclick="ubahStatus('${p.kode_trx}', 'Dipinjam')" class="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700">Setujui</button>
-                       <button onclick="ubahStatus('${p.kode_trx}', 'Ditolak')" class="px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700">Tolak</button>`;
+          aksiHtml += `<button onclick="ubahStatus('${safeKode}', 'Dipinjam')" class="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700">Setujui</button>
+                       <button onclick="ubahStatus('${safeKode}', 'Ditolak')" class="px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700">Tolak</button>`;
         } else if (status === "Booking") {
-          aksiHtml += `<button onclick="ubahStatus('${p.kode_trx}', 'Dipinjam')" class="px-2 py-1 bg-purple-600 text-white rounded text-xs hover:bg-purple-700">Mulai Pinjam</button>`;
+          aksiHtml += `<button onclick="ubahStatus('${safeKode}', 'Dipinjam')" class="px-2 py-1 bg-purple-600 text-white rounded text-xs hover:bg-purple-700">Mulai Pinjam</button>`;
         } else if (status === "Dipinjam") {
-          aksiHtml += `<button onclick="ubahStatus('${p.kode_trx}', 'Selesai')" class="px-2.5 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700">Tandai Kembali</button>`;
+          aksiHtml += `<button onclick="ubahStatus('${safeKode}', 'Selesai')" class="px-2.5 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700">Tandai Kembali</button>`;
         }
-        aksiHtml += `<button onclick="hapusPeminjaman('${p.kode_trx}')" title="Hapus Data" class="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs hover:bg-red-100 hover:text-red-700 transition"><i class="fa-solid fa-trash"></i></button></div>`;
+        aksiHtml += `<button onclick="hapusPeminjaman('${safeKode}')" title="Hapus Data" class="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs hover:bg-red-100 hover:text-red-700 transition"><i class="fa-solid fa-trash"></i></button></div>`;
 
         const linkSurat = p.link_surat && p.link_surat !== "-"
           ? `<a href="${p.link_surat}" target="_blank" class="text-blue-600 underline text-xs block mt-0.5"><i class="fa-solid fa-file-pdf"></i> Lihat Surat</a>`
@@ -1123,7 +1144,7 @@
 
         return `
           <tr class="hover:bg-gray-50">
-            <td class="px-4 py-3 font-mono text-xs text-gray-600">${p.kode_trx || "-"}</td>
+            <td class="px-4 py-3 font-mono text-xs text-gray-600">${kode}</td>
             <td class="px-4 py-3">
               <span class="font-semibold text-gray-800 block">${p.peminjam || "-"}</span>
               <span class="text-xs text-gray-500">${p.jenis || "-"} • ${p.wa_pj || "-"}</span>
@@ -1131,15 +1152,41 @@
             </td>
             <td class="px-4 py-3 text-xs text-gray-700 whitespace-pre-line">${p.nama_barang || "-"}</td>
             <td class="px-4 py-3 text-xs text-gray-600">${p.tgl_pinjam || "-"} s.d. ${p.tgl_kembali || "-"}</td>
+            <td class="px-4 py-3">${waktuRealHtml}</td>
             <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${badge}">${status}</span></td>
             <td class="px-4 py-3 text-center">${aksiHtml}</td>
           </tr>`;
       }).join("");
     }
 
+    async function simpanWaktuReal(kodeTrx) {
+      const tglAmbil = document.getElementById(`ambil_${kodeTrx}`)?.value || "";
+      const tglKembali = document.getElementById(`kembali_${kodeTrx}`)?.value || "";
+      const loader = document.getElementById("global-loading");
+      loader.classList.remove("hidden");
+
+      const res = await postData("update_status_peminjaman", {
+        kode_trx: kodeTrx,
+        tgl_ambil_real: tglAmbil,
+        tgl_kembali_real: tglKembali
+      });
+
+      if (res.status === "success") await refreshAllData();
+      else {
+        alert("Gagal menyimpan waktu real: " + (res.message || "Coba lagi."));
+        loader.classList.add("hidden");
+      }
+    }
+
     async function ubahStatus(kodeTrx, statusBaru) {
       if (!confirm(`Ubah status transaksi ${kodeTrx} menjadi "${statusBaru}"?`)) return;
-      const res = await postData("update_status_peminjaman", { kode_trx: kodeTrx, status: statusBaru });
+      const tglAmbil = document.getElementById(`ambil_${kodeTrx}`)?.value;
+      const tglKembali = document.getElementById(`kembali_${kodeTrx}`)?.value;
+      const payload = { kode_trx: kodeTrx, status: statusBaru };
+      if (tglAmbil) payload.tgl_ambil_real = tglAmbil;
+      if (tglKembali) payload.tgl_kembali_real = tglKembali;
+
+      const res = await postData("update_status_peminjaman", payload);
       if (res.status === "success") await refreshAllData();
       else alert("Gagal memperbarui status: " + (res.message || "Coba lagi."));
     }
