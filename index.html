@@ -1,221 +1,473 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Logistik KSR PMI Unit UNY</title>
-  <!-- Tailwind CSS via CDN -->
+  <title>Logistik & Peminjaman • KSR PMI Unit UNY</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Font Awesome untuk ikon -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
-<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+<body class="bg-gray-100 text-gray-800 min-h-screen flex flex-col">
 
-  <!-- Navbar -->
-  <header class="bg-red-700 text-white shadow-md sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
-      <div class="flex items-center space-x-3">
-        <img src="assets/logo-ksr.png" alt="Logo KSR" class="h-10 w-10 bg-white rounded-full p-1 object-contain"
-             onerror="this.outerHTML='<div class=\'h-10 w-10 bg-white rounded-full flex items-center justify-center\'><i class=\'fa-solid fa-kit-medical text-red-700 text-xl\'></i></div>'">
-        <div>
-          <h1 class="font-bold text-lg leading-tight">Logistik KSR PMI</h1>
-          <p class="text-xs text-red-100">Unit UNY • Periode 2026</p>
-        </div>
-      </div>
-
-      <nav class="flex items-center space-x-4">
-        <a href="#katalog" class="hidden sm:inline-block text-sm font-medium hover:text-red-200 transition">Katalog</a>
-        <a href="#form-pinjam" class="hidden sm:inline-block text-sm font-medium hover:text-red-200 transition">Ajukan Pinjam</a>
-        <a href="#cek-status" class="hidden sm:inline-block text-sm font-medium hover:text-red-200 transition">Cek Status</a>
-        <a href="login.html" class="bg-white text-red-700 px-4 py-1.5 rounded-lg text-sm font-bold shadow hover:bg-gray-100 transition flex items-center gap-2">
-          <i class="fa-solid fa-right-to-bracket"></i>
-          <span>Login</span>
-        </a>
-      </nav>
-    </div>
-  </header>
-
-  <!-- Hero Section -->
-  <section class="bg-gradient-to-r from-red-700 to-red-600 text-white py-12 px-4">
-    <div class="max-w-4xl mx-auto text-center">
-      <h2 class="text-3xl sm:text-4xl font-extrabold mb-3">Sistem Inventaris & Peminjaman Logistik</h2>
-      <p class="text-red-100 text-sm sm:text-base max-w-2xl mx-auto mb-6">
-        Layanan peminjaman alat operasional serta permintaan barang habis pakai dan obat-obatan untuk kegiatan internal KSR PMI maupun pihak eksternal.
-      </p>
-      <div class="flex flex-wrap justify-center gap-3">
-        <a href="#form-pinjam" class="bg-white text-red-700 px-6 py-2.5 rounded-lg font-bold shadow hover:bg-gray-100 transition">
-          <i class="fa-solid fa-file-signature mr-1"></i> Ajukan Peminjaman
-        </a>
-        <a href="#katalog" class="border border-white text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-red-800 transition">
-          <i class="fa-solid fa-boxes-stacked mr-1"></i> Lihat Katalog Alat
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow w-full">
-
-    <!-- Section 1: Katalog Barang -->
-    <section id="katalog" class="mb-14 scroll-mt-20">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
-        <div>
-          <h3 class="text-2xl font-bold text-gray-800">Katalog Logistik</h3>
-          <p class="text-sm text-gray-500">Hanya menampilkan barang yang tersedia untuk dipinjamkan / diminta.</p>
-        </div>
-
-        <!-- Search & Filter -->
-        <div class="flex flex-col sm:flex-row gap-2">
-          <div class="relative">
-            <i class="fa-solid fa-search absolute left-3 top-3 text-gray-400 text-sm"></i>
-            <input type="text" id="search-input" placeholder="Cari nama atau kode..."
-              class="pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none w-full sm:w-56">
+  <!-- ==================== VIEW 1: HALAMAN PUBLIK ==================== -->
+  <div id="view-public" class="flex-1 flex flex-col">
+    <!-- Navbar Publik -->
+    <header class="bg-red-700 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="bg-white text-red-700 w-10 h-10 rounded-full flex items-center justify-center shadow">
+            <i class="fa-solid fa-kit-medical text-xl"></i>
           </div>
-          <select id="filter-klasifikasi" class="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-red-500 focus:outline-none">
-            <option value="ALL">Semua Klasifikasi</option>
-            <option value="Elektronik">Elektronik</option>
-            <option value="Mebeler">Mebeler</option>
-            <option value="Peralatan Makan">Peralatan Makan</option>
-            <option value="Perabot">Perabot</option>
-            <option value="Perangkat Dinding">Perangkat Dinding</option>
-            <option value="Piala">Piala</option>
-            <option value="Plakat">Plakat</option>
-            <option value="Perlengkapan Kesehatan">Perlengkapan Kesehatan</option>
-            <option value="Kerumahtanggaan">Kerumahtanggaan</option>
-          </select>
+          <div>
+            <h1 class="font-bold text-base sm:text-lg leading-tight">Logistik KSR PMI Unit UNY</h1>
+            <p class="text-[11px] text-red-100">Sistem Inventaris & Peminjaman Barang</p>
+          </div>
         </div>
-      </div>
-
-      <!-- Tab Pilihan Kategori -->
-      <div class="flex border-b border-gray-200 mb-6 overflow-x-auto">
-        <button id="tab-inventaris" class="px-5 py-2.5 text-sm font-bold border-b-2 border-red-700 text-red-700 whitespace-nowrap">
-          <i class="fa-solid fa-toolbox mr-1"></i> Inventaris (Bisa Dipinjamkan)
-        </button>
-        <button id="tab-bmhp" class="px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap">
-          <i class="fa-solid fa-kit-medical mr-1"></i> Habis Pakai & Obat
+        <button onclick="showView('login')" class="bg-white/15 hover:bg-white/25 border border-white/30 px-3.5 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-user-shield"></i>
+          <span class="hidden sm:inline">Login Admin</span>
         </button>
       </div>
+    </header>
 
-      <!-- State Loading -->
-      <div id="loading" class="text-center py-12 text-gray-500">
-        <i class="fa-solid fa-circle-notch fa-spin text-3xl text-red-600 mb-3"></i>
-        <p class="text-sm">Memuat data katalog dari Google Sheets...</p>
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-8 flex-1">
+      <!-- Form Pengajuan Peminjaman -->
+      <section class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="bg-red-50 border-b border-red-100 px-6 py-4">
+          <h2 class="text-lg font-bold text-red-800 flex items-center gap-2">
+            <i class="fa-solid fa-file-signature"></i> Form Pengajuan Peminjaman Barang
+          </h2>
+          <p class="text-xs text-gray-600 mt-0.5">Isi formulir di bawah ini dengan lengkap untuk mengajukan peminjaman logistik.</p>
+        </div>
+
+        <form id="formPeminjaman" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Jenis Peminjaman</label>
+            <select id="p_jenis" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-red-500 focus:outline-none">
+              <option value="Internal">Internal (KSR PMI Unit UNY)</option>
+              <option value="Eksternal">Eksternal (Ormawa / Luar)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Peminjam / Instansi</label>
+            <input type="text" id="p_peminjam" required placeholder="Contoh: Budi / Sie P3K" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">No. WhatsApp PJ</label>
+            <input type="text" id="p_wa" required placeholder="Contoh: 081234567890" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Kegiatan</label>
+            <input type="text" id="p_kegiatan" required placeholder="Contoh: Diklat Dasar / Penjagaan" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Tanggal Pinjam</label>
+            <input type="date" id="p_tgl_pinjam" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Tanggal Kembali</label>
+            <input type="date" id="p_tgl_kembali" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Daftar Barang & Jumlah</label>
+            <textarea id="p_barang" rows="3" required placeholder="Contoh:&#10;- HT (2)&#10;- Tandu Lipat (1)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none"></textarea>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Link Surat Peminjaman (Google Drive, opsional untuk Internal)</label>
+            <input type="url" id="p_surat" placeholder="https://drive.google.com/..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+          </div>
+
+          <div class="md:col-span-2">
+            <div id="p_alert" class="hidden p-3 rounded-lg text-sm font-medium mb-3"></div>
+            <button type="submit" id="btn-submit-pinjam" class="w-full sm:w-auto bg-red-700 hover:bg-red-800 text-white font-bold px-6 py-2.5 rounded-lg shadow transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan Peminjaman
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Katalog Barang Publik -->
+      <section class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-gray-800">Katalog Barang Tersedia</h2>
+            <p class="text-xs text-gray-500">Daftar inventaris yang dapat dipinjamkan.</p>
+          </div>
+          <input type="text" id="search-katalog" oninput="renderKatalogPublik()" placeholder="Cari nama barang..." class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none w-full sm:w-64">
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-gray-50 text-gray-600 text-xs uppercase border-b">
+              <tr>
+                <th class="px-4 py-3">Kode</th>
+                <th class="px-4 py-3">Nama Barang</th>
+                <th class="px-4 py-3">Klasifikasi</th>
+                <th class="px-4 py-3">Jml / Kondisi</th>
+              </tr>
+            </thead>
+            <tbody id="table-katalog-publik" class="divide-y divide-gray-100">
+              <tr><td colspan="4" class="text-center py-6 text-gray-400">Memuat katalog barang...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="text-center text-xs text-gray-400 py-6 border-t border-gray-200 bg-white">
+      &copy; 2026 Divisi Logistik • KSR PMI Unit UNY
+    </footer>
+  </div>
+
+  <!-- ==================== VIEW 2: HALAMAN LOGIN ==================== -->
+  <div id="view-login" class="hidden min-h-screen flex-1 flex flex-col justify-center items-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+      <div class="bg-red-700 text-white p-6 text-center">
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-white rounded-full shadow mb-3">
+          <i class="fa-solid fa-kit-medical text-3xl text-red-700"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">Logistik KSR PMI Unit UNY</h1>
+        <p class="text-xs text-red-100 mt-1">Masuk sebagai Anggota, Staf, atau Koor Logistik</p>
       </div>
 
-      <!-- Grid Katalog -->
-      <div id="katalog-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-    </section>
+      <div class="p-6 sm:p-8">
+        <form id="loginForm" class="space-y-5">
+          <div>
+            <label for="nia" class="block text-sm font-semibold text-gray-700 mb-1">NIA (Nomor Induk Anggota)</label>
+            <div class="relative">
+              <i class="fa-solid fa-id-card absolute left-3.5 top-3.5 text-gray-400"></i>
+              <input type="text" id="nia" placeholder="Contoh: 25.01702" required
+                class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+            </div>
+          </div>
 
-    <!-- Section 2: Form Pengajuan Peminjaman -->
-    <section id="form-pinjam" class="bg-white p-6 sm:p-8 rounded-xl shadow-sm border border-gray-200 mb-14 scroll-mt-20">
-      <div class="border-b pb-4 mb-6">
-        <h3 class="text-2xl font-bold text-gray-800">Form Pengajuan Peminjaman</h3>
-        <p class="text-sm text-gray-500 mt-1">Isi data dengan lengkap. Untuk peminjam <strong>Eksternal</strong>, wajib melampirkan link surat permohonan (Google Drive).</p>
-      </div>
+          <div>
+            <label for="password" class="block text-sm font-semibold text-gray-700 mb-1">Password / PIN</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-gray-400"></i>
+              <input type="password" id="password" placeholder="Masukkan password atau PIN" required
+                class="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+              <button type="button" id="togglePassword" class="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600">
+                <i class="fa-solid fa-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+          </div>
 
-      <form id="borrowForm" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Jenis Peminjam <span class="text-red-600">*</span></label>
-          <select id="jenis" class="w-full border border-gray-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-red-500 focus:outline-none" required>
-            <option value="Internal">Internal (Anggota / Tugas KSR)</option>
-            <option value="Eksternal">Eksternal (UKM / Panitia / Instansi Luar)</option>
-          </select>
-        </div>
+          <div id="login-alert" class="hidden text-sm p-3 rounded-lg font-medium text-center"></div>
 
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Peminjam / Instansi <span class="text-red-600">*</span></label>
-          <input type="text" id="peminjam" placeholder="Contoh: Nanda / Panitia PAB / BSO BK"
-            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required>
-        </div>
+          <button type="submit" id="btn-login"
+            class="w-full bg-red-700 text-white py-2.5 rounded-lg font-bold hover:bg-red-800 transition shadow flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Masuk ke Sistem</span>
+          </button>
+        </form>
 
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Nomor WhatsApp PJ <span class="text-red-600">*</span></label>
-          <input type="tel" id="wa_pj" placeholder="Contoh: 081234567890"
-            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required>
-        </div>
-
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Kegiatan / Keperluan <span class="text-red-600">*</span></label>
-          <input type="text" id="kegiatan" placeholder="Contoh: Posko Kesehatan Wisuda"
-            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required>
-        </div>
-
-        <div class="md:col-span-2">
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Daftar Barang & Jumlah <span class="text-red-600">*</span></label>
-          <textarea id="nama_barang" rows="3" placeholder="Contoh:&#10;- HT (7 unit)&#10;- Tandu Lipat (1 unit)&#10;- Paracetamol (5 tablet)"
-            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required></textarea>
-        </div>
-
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Tanggal Peminjaman <span class="text-red-600">*</span></label>
-          <input type="date" id="tgl_pinjam" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required>
-        </div>
-
-        <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Rencana Tanggal Kembali <span class="text-red-600">*</span></label>
-          <input type="date" id="tgl_kembali" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required>
-        </div>
-
-        <div id="surat-wrapper" class="md:col-span-2 hidden">
-          <label class="block text-sm font-semibold text-gray-700 mb-1">Link Surat Permohonan (Google Drive PDF/Foto) <span class="text-red-600">*</span></label>
-          <input type="url" id="link_surat" placeholder="https://drive.google.com/file/d/..."
-            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none">
-          <p class="text-xs text-gray-500 mt-1">Pastikan akses link Google Drive sudah diatur ke "Siapa saja yang memiliki link dapat melihat".</p>
-        </div>
-
-        <div class="md:col-span-2 pt-2">
-          <button type="submit" id="btn-submit" class="w-full bg-red-700 text-white py-3 rounded-lg font-bold hover:bg-red-800 transition shadow">
-            <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Pengajuan Peminjaman
+        <div class="mt-6 pt-5 border-t border-gray-100 text-center">
+          <button onclick="showView('public')" class="text-sm text-gray-600 hover:text-red-700 font-medium inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+            <span>Kembali ke Katalog Peminjaman</span>
           </button>
         </div>
-      </form>
-
-      <div id="form-status" class="mt-4 text-sm text-center font-medium hidden p-3 rounded-lg"></div>
-    </section>
-
-    <!-- Section 3: Cek Status Pengajuan -->
-    <section id="cek-status" class="bg-red-50 border border-red-200 rounded-xl p-6 text-center scroll-mt-20">
-      <h3 class="text-lg font-bold text-red-900 mb-1">Sudah Mengajukan Peminjaman?</h3>
-      <p class="text-sm text-red-700 mb-4">Cek status persetujuan pengajuan kamu menggunakan kode transaksi.</p>
-      <div class="flex flex-col sm:flex-row justify-center gap-2 max-w-md mx-auto">
-        <input type="text" id="input-kode-trx" placeholder="Masukkan Kode (contoh: TRX-202612-001)"
-          class="flex-grow border border-red-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
-        <button id="btn-cek-status" class="bg-red-700 text-white px-5 py-2 rounded-lg text-sm font-bold hover:bg-red-800 transition">
-          Cek Status
-        </button>
       </div>
-      <div id="hasil-cek-status" class="mt-4 text-sm font-medium"></div>
-    </section>
+    </div>
+  </div>
 
-  </main>
+  <!-- ==================== VIEW 3: DASHBOARD ADMIN ==================== -->
+  <div id="view-dashboard" class="hidden flex-1 flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="bg-red-800 text-white w-64 flex-shrink-0 hidden md:flex flex-col fixed md:static inset-y-0 left-0 z-40 shadow-xl">
+      <div class="p-5 flex items-center space-x-3 border-b border-red-700">
+        <div class="bg-white rounded-full p-1 h-10 w-10 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-kit-medical text-red-700 text-xl"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-base leading-tight">Logistik KSR</h2>
+          <p class="text-xs text-red-200">Panel Admin • 2026</p>
+        </div>
+      </div>
 
-  <!-- Footer -->
-  <footer class="bg-gray-900 text-gray-400 py-6 text-center text-sm mt-auto">
-    <p class="font-semibold text-gray-200">Divisi Logistik • KSR PMI Unit UNY</p>
-    <p class="text-xs mt-1">Sekretariat Student Center UNY • © 2026</p>
-  </footer>
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto text-sm font-medium">
+        <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-red-900 text-white">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard & Alert
+        </button>
+        <button onclick="switchTab('peminjaman')" id="nav-peminjaman" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-100 hover:bg-red-700">
+          <i class="fa-solid fa-handshake w-5 text-center"></i> Peminjaman
+        </button>
+        <button onclick="switchTab('inventaris')" id="nav-inventaris" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-100 hover:bg-red-700">
+          <i class="fa-solid fa-boxes-stacked w-5 text-center"></i> Inventaris (Aset)
+        </button>
+        <button onclick="switchTab('bmhp')" id="nav-bmhp" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-100 hover:bg-red-700">
+          <i class="fa-solid fa-pills w-5 text-center"></i> Habis Pakai & Obat
+        </button>
+        <button onclick="switchTab('buang')" id="nav-buang" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-100 hover:bg-red-700">
+          <i class="fa-solid fa-trash-can w-5 text-center"></i> Buang Barang
+        </button>
 
-  <!-- Script Mandiri (Langsung terhubung ke Google Apps Script) -->
+        <div class="pt-4 mt-4 border-t border-red-700">
+          <p class="px-3 text-xs font-semibold text-red-300 uppercase tracking-wider mb-2">Navigasi</p>
+          <button onclick="showView('public')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-100 hover:bg-red-700">
+            <i class="fa-solid fa-arrow-up-right-from-square w-5 text-center"></i> Lihat Web Publik
+          </button>
+        </div>
+      </nav>
+
+      <div class="p-4 border-t border-red-700 bg-red-900/50">
+        <div class="flex items-center justify-between">
+          <div class="truncate pr-2">
+            <p id="user-name" class="text-sm font-bold truncate">Koor Logistik</p>
+            <p id="user-role" class="text-xs text-red-200 uppercase">Super Admin</p>
+          </div>
+          <button onclick="logout()" title="Logout" class="bg-red-700 hover:bg-red-600 p-2 rounded-lg text-sm transition">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Konten Utama Dashboard -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-white border-b border-gray-200 px-4 sm:px-6 h-16 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+          <button id="mobile-menu-btn" class="md:hidden text-gray-600 hover:text-red-700 p-2 rounded-lg">
+            <i class="fa-solid fa-bars text-xl"></i>
+          </button>
+          <h1 id="page-title" class="text-lg sm:text-xl font-bold text-gray-800">Dashboard & Alert</h1>
+        </div>
+        <button onclick="refreshAllData()" class="text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg font-medium flex items-center gap-2 transition">
+          <i class="fa-solid fa-rotate-right"></i> <span class="hidden sm:inline">Muat Ulang Data</span>
+        </button>
+      </header>
+
+      <main class="p-4 sm:p-6 flex-1 overflow-y-auto">
+        <div id="global-loading" class="hidden bg-blue-50 text-blue-700 border border-blue-200 rounded-lg px-4 py-3 mb-4 text-sm flex items-center gap-2">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+          <span>Menyinkronkan data dengan Google Sheets...</span>
+        </div>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-content space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase">Total Aset Inventaris</p>
+                <h3 id="stat-inventaris" class="text-2xl font-bold text-gray-800 mt-1">-</h3>
+              </div>
+              <div class="w-12 h-12 bg-red-100 text-red-700 rounded-xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-boxes-stacked"></i>
+              </div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase">Menunggu Approval</p>
+                <h3 id="stat-pending" class="text-2xl font-bold text-yellow-600 mt-1">-</h3>
+              </div>
+              <div class="w-12 h-12 bg-yellow-100 text-yellow-700 rounded-xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-clock"></i>
+              </div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase">Sedang Dipinjam</p>
+                <h3 id="stat-borrowed" class="text-2xl font-bold text-blue-600 mt-1">-</h3>
+              </div>
+              <div class="w-12 h-12 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-handshake"></i>
+              </div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase">Obat Hampir Expired</p>
+                <h3 id="stat-expired" class="text-2xl font-bold text-red-600 mt-1">-</h3>
+              </div>
+              <div class="w-12 h-12 bg-red-100 text-red-600 rounded-xl flex items-center justify-center text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+              <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-bell text-yellow-500"></i> Pengajuan Terbaru
+              </h3>
+              <div id="recent-requests" class="space-y-2 text-sm text-gray-600">
+                <p class="italic text-gray-400">Belum ada pengajuan baru.</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
+              <h3 class="font-bold text-gray-800 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-calendar-xmark text-red-600"></i> Peringatan Expired Obat (&lt; 90 Hari)
+              </h3>
+              <div id="alert-expired-list" class="space-y-2 text-sm text-gray-600">
+                <p class="italic text-gray-400">Semua obat dalam kondisi aman.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PEMINJAMAN -->
+        <section id="tab-peminjaman" class="tab-content hidden space-y-4">
+          <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="font-bold text-gray-800">Daftar Sirkulasi Peminjaman</h3>
+              <select id="filter-status-pinjam" onchange="renderPeminjaman()" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+                <option value="ALL">Semua Status</option>
+                <option value="Pending">Menunggu Approval</option>
+                <option value="Dipinjam">Sedang Dipinjam</option>
+                <option value="Selesai">Selesai</option>
+                <option value="Ditolak">Ditolak</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-gray-50 text-gray-600 text-xs uppercase border-b">
+                  <tr>
+                    <th class="px-4 py-3">Kode</th>
+                    <th class="px-4 py-3">Jenis / Peminjam</th>
+                    <th class="px-4 py-3">Barang</th>
+                    <th class="px-4 py-3">Tgl Pinjam - Kembali</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="table-peminjaman" class="divide-y divide-gray-100">
+                  <tr><td colspan="6" class="text-center py-6 text-gray-400">Memuat data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: INVENTARIS -->
+        <section id="tab-inventaris" class="tab-content hidden space-y-4">
+          <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="font-bold text-gray-800">Data Aset Inventaris Logistik</h3>
+              <select id="filter-bisa-pinjam" onchange="renderInventaris()" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+                <option value="ALL">Semua Inventaris</option>
+                <option value="TRUE">Bisa Dipinjamkan</option>
+                <option value="FALSE">Tidak Bisa Dipinjamkan</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-gray-50 text-gray-600 text-xs uppercase border-b">
+                  <tr>
+                    <th class="px-4 py-3">Kode Inventaris</th>
+                    <th class="px-4 py-3">Nama Barang</th>
+                    <th class="px-4 py-3">Klasifikasi</th>
+                    <th class="px-4 py-3">Pinjamkan?</th>
+                    <th class="px-4 py-3">Jml / Kondisi Akhir</th>
+                  </tr>
+                </thead>
+                <tbody id="table-inventaris" class="divide-y divide-gray-100">
+                  <tr><td colspan="5" class="text-center py-6 text-gray-400">Memuat data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: BMHP -->
+        <section id="tab-bmhp" class="tab-content hidden space-y-4">
+          <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-gray-200">
+              <h3 class="font-bold text-gray-800">Daftar Sirkulasi Batch Obat & BMHP</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-gray-50 text-gray-600 text-xs uppercase border-b">
+                  <tr>
+                    <th class="px-4 py-3">ID Batch</th>
+                    <th class="px-4 py-3">Nama Obat / BMHP</th>
+                    <th class="px-4 py-3">Expired Date</th>
+                    <th class="px-4 py-3">Asal / Dari</th>
+                    <th class="px-4 py-3">Masuk</th>
+                    <th class="px-4 py-3">Keluar</th>
+                    <th class="px-4 py-3">Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="table-bmhp" class="divide-y divide-gray-100">
+                  <tr><td colspan="7" class="text-center py-6 text-gray-400">Memuat data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: BUANG BARANG -->
+        <section id="tab-buang" class="tab-content hidden space-y-4">
+          <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-gray-200">
+              <h3 class="font-bold text-gray-800">Daftar Buang Barang (Lampiran LPJ)</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-gray-50 text-gray-600 text-xs uppercase border-b">
+                  <tr>
+                    <th class="px-4 py-3">Nama Barang</th>
+                    <th class="px-4 py-3">Nomor Inventaris</th>
+                    <th class="px-4 py-3">Jumlah</th>
+                    <th class="px-4 py-3">Alasan</th>
+                    <th class="px-4 py-3">Bukti Foto</th>
+                  </tr>
+                </thead>
+                <tbody id="table-buang" class="divide-y divide-gray-100">
+                  <tr><td colspan="5" class="text-center py-6 text-gray-400">Memuat data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT TUNGGAL ==================== -->
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbxqsM4oJnmrwdVgjoOf-cFoZ7gA3yKW8Fo-hxo9stKQ5fNZTkJW25QumUrSAZnnX-aX0A/exec";
 
-    let catalogState = {
-      activeTab: "inventaris",
+    let state = {
       inventaris: [],
-      batch_obat: []
+      peminjaman: [],
+      batch_obat: [],
+      buang_barang: []
     };
 
-    // --- Helper API ---
+    // Navigasi antar Halaman (Public / Login / Dashboard)
+    function showView(viewName) {
+      document.getElementById("view-public").classList.add("hidden");
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("view-dashboard").classList.add("hidden");
+
+      if (viewName === "dashboard" && !localStorage.getItem("ksr_user")) {
+        viewName = "login";
+      }
+
+      document.getElementById("view-" + viewName).classList.remove("hidden");
+      if (viewName === "dashboard") {
+        updateUserInfo();
+        refreshAllData();
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function updateUserInfo() {
+      try {
+        const user = JSON.parse(localStorage.getItem("ksr_user"));
+        if (user) {
+          document.getElementById("user-name").textContent = user.nama || "Admin";
+          document.getElementById("user-role").textContent = user.role || "Logistik";
+        }
+      } catch (e) {}
+    }
+
+    // API Helpers
     async function getData(sheetName) {
       try {
-        const res = await fetch(`${API_URL}?action=get&sheet=${encodeURIComponent(sheetName)}`, {
-          method: "GET",
-          redirect: "follow"
-        });
+        const res = await fetch(`${API_URL}?action=get&sheet=${encodeURIComponent(sheetName)}`, { method: "GET", redirect: "follow" });
         const json = await res.json();
         return json.status === "success" ? (json.data || []) : [];
       } catch (err) {
-        console.error(`Gagal memuat ${sheetName}:`, err);
         return [];
       }
     }
@@ -230,276 +482,324 @@
         });
         return await res.json();
       } catch (err) {
-        console.error(`Gagal POST ${action}:`, err);
-        return { status: "error", message: "Koneksi ke server Google Sheets gagal." };
+        return { status: "error", message: "Koneksi ke server gagal." };
       }
     }
 
-    async function checkTransactionStatus(kodeTrx) {
-      try {
-        const res = await fetch(`${API_URL}?action=check_status&kode=${encodeURIComponent(kodeTrx.trim())}`, {
-          method: "GET",
-          redirect: "follow"
-        });
-        return await res.json();
-      } catch (err) {
-        return { status: "error", message: "Tidak dapat terhubung ke server Google Sheets." };
-      }
+    // Muat Semua Data
+    async function refreshAllData() {
+      const loader = document.getElementById("global-loading");
+      loader.classList.remove("hidden");
+
+      const [inv, pinjam, bmhp, buang] = await Promise.all([
+        getData("inventaris"),
+        getData("peminjaman"),
+        getData("batch_obat"),
+        getData("buang_barang")
+      ]);
+
+      state.inventaris = inv;
+      state.peminjaman = pinjam;
+      state.batch_obat = bmhp;
+      state.buang_barang = buang;
+
+      renderKatalogPublik();
+      renderOverview();
+      renderPeminjaman();
+      renderInventaris();
+      renderBMHP();
+      renderBuang();
+
+      loader.classList.add("hidden");
     }
 
-    // --- Load & Render Katalog ---
-    async function loadCatalogData() {
-      const loadingEl = document.getElementById("loading");
-      const containerEl = document.getElementById("katalog-container");
+    // Render Katalog Publik
+    function renderKatalogPublik() {
+      const tbody = document.getElementById("table-katalog-publik");
+      const q = (document.getElementById("search-katalog").value || "").toLowerCase();
+      const data = state.inventaris.filter(i =>
+        String(i.bisa_dipinjam).toUpperCase() === "TRUE" &&
+        String(i.nama_barang || "").toLowerCase().includes(q)
+      );
 
-      try {
-        const [invData, bmhpData] = await Promise.all([
-          getData("inventaris"),
-          getData("batch_obat")
-        ]);
-
-        catalogState.inventaris = invData.filter(item =>
-          String(item.bisa_dipinjam).toUpperCase() === "TRUE"
-        );
-        catalogState.batch_obat = bmhpData.filter(item =>
-          Number(item.balance) > 0
-        );
-
-        loadingEl.classList.add("hidden");
-        renderCatalog();
-      } catch (err) {
-        loadingEl.innerHTML = `<p class="text-red-600 text-sm">Gagal memuat data dari Google Sheets. Coba muat ulang halaman.</p>`;
-        containerEl.innerHTML = "";
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-gray-400">Tidak ada barang yang cocok.</td></tr>`;
+        return;
       }
+
+      tbody.innerHTML = data.map(i => `
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-2.5 font-mono text-xs text-gray-500">${i.kode_inventaris || "-"}</td>
+          <td class="px-4 py-2.5 font-medium text-gray-800">${i.nama_barang || "-"}</td>
+          <td class="px-4 py-2.5 text-xs text-gray-600">${i.klasifikasi || "-"}</td>
+          <td class="px-4 py-2.5 text-xs text-gray-700">${i.jml_akhir ?? i.jml_awal ?? "-"} • ${i.kondisi_akhir || i.kondisi_awal || "-"}</td>
+        </tr>`).join("");
     }
 
-    function renderCatalog() {
-      const container = document.getElementById("katalog-container");
-      const searchQuery = document.getElementById("search-input").value.toLowerCase().trim();
-      const filterKlasifikasi = document.getElementById("filter-klasifikasi").value;
+    // Submit Form Peminjaman
+    document.getElementById("formPeminjaman").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn-submit-pinjam");
+      const alertBox = document.getElementById("p_alert");
 
-      if (catalogState.activeTab === "inventaris") {
-        let items = catalogState.inventaris;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Mengirim...';
+      alertBox.classList.add("hidden");
 
-        if (filterKlasifikasi !== "ALL") {
-          items = items.filter(i => i.klasifikasi === filterKlasifikasi);
-        }
-        if (searchQuery) {
-          items = items.filter(i =>
-            String(i.nama_barang || "").toLowerCase().includes(searchQuery) ||
-            String(i.kode_inventaris || "").toLowerCase().includes(searchQuery)
-          );
-        }
+      const res = await postData("add_peminjaman", {
+        jenis: document.getElementById("p_jenis").value,
+        peminjam: document.getElementById("p_peminjam").value.trim(),
+        wa_pj: document.getElementById("p_wa").value.trim(),
+        kegiatan: document.getElementById("p_kegiatan").value.trim(),
+        tgl_pinjam: document.getElementById("p_tgl_pinjam").value,
+        tgl_kembali: document.getElementById("p_tgl_kembali").value,
+        nama_barang: document.getElementById("p_barang").value.trim(),
+        link_surat: document.getElementById("p_surat").value.trim() || "-"
+      });
 
-        if (items.length === 0) {
-          container.innerHTML = `
-            <div class="col-span-full text-center py-10 bg-white rounded-xl border border-dashed border-gray-300 text-gray-500 text-sm">
-              Tidak ada alat inventaris yang cocok dengan pencarian/filter.
-            </div>`;
-          return;
-        }
-
-        container.innerHTML = items.map(item => {
-          const status = item.status || "Tersedia";
-          const badgeClass = status === "Tersedia"
-            ? "bg-green-100 text-green-700"
-            : status === "Dipinjam"
-              ? "bg-yellow-100 text-yellow-700"
-              : "bg-red-100 text-red-700";
-
-          return `
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col justify-between">
-              <div>
-                <div class="flex justify-between items-start gap-2 mb-2">
-                  <span class="text-[11px] font-mono bg-gray-100 text-gray-600 px-2 py-0.5 rounded truncate max-w-[160px]" title="${item.kode_inventaris || ''}">
-                    ${item.kode_inventaris || "-"}
-                  </span>
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${badgeClass}">
-                    ${status}
-                  </span>
-                </div>
-                <h4 class="font-bold text-gray-800 text-base">${item.nama_barang || "-"}</h4>
-                <p class="text-xs text-gray-500 mt-1">
-                  <i class="fa-solid fa-tag mr-1 text-gray-400"></i> ${item.klasifikasi || "-"}
-                </p>
-                <p class="text-xs text-gray-500 mt-0.5">
-                  <i class="fa-solid fa-circle-info mr-1 text-gray-400"></i> Kondisi: ${item.kondisi_akhir || item.kondisi_awal || "Baik"}
-                </p>
-              </div>
-              <div class="mt-4 pt-3 border-t border-gray-100 flex justify-between items-center text-xs">
-                <span class="text-gray-600 font-medium">Jml: <strong>${item.jml_akhir || item.jml_awal || 1}</strong></span>
-                <a href="#form-pinjam" onclick="pilihBarangCepat('${String(item.nama_barang || "").replace(/'/g, "\\'")}')"
-                   class="text-red-700 font-bold hover:underline">
-                  Pinjam +
-                </a>
-              </div>
-            </div>`;
-        }).join("");
-
+      if (res.status === "success") {
+        alertBox.textContent = `Pengajuan berhasil! Kode Transaksi Anda: ${res.kode_trx}`;
+        alertBox.className = "p-3 rounded-lg text-sm font-bold mb-3 bg-green-100 text-green-800";
+        alertBox.classList.remove("hidden");
+        e.target.reset();
+        refreshAllData();
       } else {
-        let items = catalogState.batch_obat;
-        if (searchQuery) {
-          items = items.filter(b =>
-            String(b.nama_obat || "").toLowerCase().includes(searchQuery) ||
-            String(b.id_batch || "").toLowerCase().includes(searchQuery)
-          );
-        }
+        alertBox.textContent = res.message || "Gagal mengirim pengajuan.";
+        alertBox.className = "p-3 rounded-lg text-sm font-medium mb-3 bg-red-100 text-red-700";
+        alertBox.classList.remove("hidden");
+      }
 
-        if (items.length === 0) {
-          container.innerHTML = `
-            <div class="col-span-full text-center py-10 bg-white rounded-xl border border-dashed border-gray-300 text-gray-500 text-sm">
-              Belum ada stok obat / BMHP yang tersedia.
-            </div>`;
-          return;
-        }
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Kirim Pengajuan Peminjaman';
+    });
 
-        container.innerHTML = items.map(b => `
-          <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col justify-between">
-            <div>
-              <div class="flex justify-between items-start gap-2 mb-2">
-                <span class="text-[11px] font-mono bg-red-50 text-red-700 px-2 py-0.5 rounded">${b.id_batch || "OBAT"}</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Stok: ${b.balance}</span>
+    // Toggle Password
+    document.getElementById("togglePassword").addEventListener("click", () => {
+      const pw = document.getElementById("password");
+      const icon = document.getElementById("eyeIcon");
+      pw.type = pw.type === "password" ? "text" : "password";
+      icon.classList.toggle("fa-eye");
+      icon.classList.toggle("fa-eye-slash");
+    });
+
+    // Login Submit
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btn-login");
+      const alertBox = document.getElementById("login-alert");
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span>Memverifikasi...</span>';
+      alertBox.classList.add("hidden");
+
+      const res = await postData("login", {
+        nia: document.getElementById("nia").value.trim(),
+        password: document.getElementById("password").value.trim()
+      });
+
+      if (res.status === "success" && res.user) {
+        localStorage.setItem("ksr_user", JSON.stringify(res.user));
+        showView("dashboard");
+      } else {
+        alertBox.textContent = res.message || "NIA atau Password salah!";
+        alertBox.className = "text-sm p-3 rounded-lg font-medium text-center bg-red-100 text-red-700";
+        alertBox.classList.remove("hidden");
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span>Masuk ke Sistem</span>';
+    });
+
+    // Dashboard Functions
+    function renderOverview() {
+      document.getElementById("stat-inventaris").textContent = state.inventaris.length;
+      const pending = state.peminjaman.filter(p => String(p.status).toLowerCase() === "pending");
+      const borrowed = state.peminjaman.filter(p => String(p.status).toLowerCase() === "dipinjam");
+      document.getElementById("stat-pending").textContent = pending.length;
+      document.getElementById("stat-borrowed").textContent = borrowed.length;
+
+      const recentEl = document.getElementById("recent-requests");
+      recentEl.innerHTML = pending.length === 0
+        ? `<p class="italic text-gray-400">Belum ada pengajuan baru.</p>`
+        : pending.slice(0, 5).map(p => `
+            <div class="flex justify-between items-center p-2.5 bg-yellow-50 border border-yellow-200 rounded-lg">
+              <div>
+                <p class="font-bold text-gray-800">${p.peminjam || "-"} <span class="text-xs font-normal text-gray-500">(${p.jenis || "-"})</span></p>
+                <p class="text-xs text-gray-600 truncate max-w-xs">${p.nama_barang || "-"}</p>
               </div>
-              <h4 class="font-bold text-gray-800 text-base">${b.nama_obat || "-"}</h4>
-              <p class="text-xs text-gray-500 mt-1">
-                <i class="fa-regular fa-calendar mr-1 text-gray-400"></i> Expired: ${b.expired_date || "-"}
-              </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-gray-100 flex justify-end text-xs">
-              <a href="#form-pinjam" onclick="pilihBarangCepat('${String(b.nama_obat || "").replace(/'/g, "\\'")}')"
-                 class="text-red-700 font-bold hover:underline">
-                Minta Barang +
-              </a>
-            </div>
-          </div>`).join("");
+              <button onclick="switchTab('peminjaman')" class="text-xs bg-yellow-600 text-white px-2.5 py-1 rounded font-semibold hover:bg-yellow-700">Proses</button>
+            </div>`).join("");
+
+      const now = new Date();
+      const nearExp = state.batch_obat.filter(b => {
+        if (!b.expired_date || Number(b.balance) <= 0) return false;
+        return (new Date(b.expired_date) - now) / (1000 * 60 * 60 * 24) <= 90;
+      });
+      document.getElementById("stat-expired").textContent = nearExp.length;
+      document.getElementById("alert-expired-list").innerHTML = nearExp.length === 0
+        ? `<p class="italic text-gray-400">Semua obat dalam kondisi aman.</p>`
+        : nearExp.map(b => `
+            <div class="flex justify-between items-center p-2.5 bg-red-50 border border-red-200 rounded-lg">
+              <div>
+                <p class="font-bold text-red-800">${b.nama_obat || "-"}</p>
+                <p class="text-xs text-red-600">Expired: ${b.expired_date} • Sisa: ${b.balance}</p>
+              </div>
+            </div>`).join("");
+    }
+
+    function renderPeminjaman() {
+      const tbody = document.getElementById("table-peminjaman");
+      const filter = document.getElementById("filter-status-pinjam").value;
+      const data = filter === "ALL" ? state.peminjaman : state.peminjaman.filter(p => String(p.status).toLowerCase() === filter.toLowerCase());
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-gray-400">Belum ada data peminjaman.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.map(p => {
+        const status = p.status || "Pending";
+        const badge = {
+          "Pending": "bg-yellow-100 text-yellow-700",
+          "Dipinjam": "bg-blue-100 text-blue-700",
+          "Selesai": "bg-green-100 text-green-700",
+          "Ditolak": "bg-red-100 text-red-700"
+        }[status] || "bg-gray-100 text-gray-700";
+
+        let aksiHtml = `<div class="flex justify-center items-center gap-1">`;
+        if (status === "Pending") {
+          aksiHtml += `<button onclick="ubahStatus('${p.kode_trx}', 'Dipinjam')" class="px-2 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700">Setujui</button>
+                       <button onclick="ubahStatus('${p.kode_trx}', 'Ditolak')" class="px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700">Tolak</button>`;
+        } else if (status === "Dipinjam") {
+          aksiHtml += `<button onclick="ubahStatus('${p.kode_trx}', 'Selesai')" class="px-2.5 py-1 bg-green-600 text-white rounded text-xs hover:bg-green-700">Kembali</button>`;
+        }
+        aksiHtml += `<button onclick="hapusPeminjaman('${p.kode_trx}')" title="Hapus" class="px-2 py-1 bg-gray-200 text-gray-700 rounded text-xs hover:bg-red-100 hover:text-red-700"><i class="fa-solid fa-trash"></i></button></div>`;
+
+        const linkSurat = p.link_surat && p.link_surat !== "-"
+          ? `<a href="${p.link_surat}" target="_blank" class="text-blue-600 underline text-xs block mt-0.5"><i class="fa-solid fa-file-pdf"></i> Lihat Surat</a>`
+          : "";
+
+        return `
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 font-mono text-xs text-gray-600">${p.kode_trx || "-"}</td>
+            <td class="px-4 py-3">
+              <span class="font-semibold text-gray-800 block">${p.peminjam || "-"}</span>
+              <span class="text-xs text-gray-500">${p.jenis || "-"} • ${p.wa_pj || "-"}</span>
+              ${linkSurat}
+            </td>
+            <td class="px-4 py-3 text-xs text-gray-700 whitespace-pre-line">${p.nama_barang || "-"}</td>
+            <td class="px-4 py-3 text-xs text-gray-600">${p.tgl_pinjam || "-"} s.d. ${p.tgl_kembali || "-"}</td>
+            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${badge}">${status}</span></td>
+            <td class="px-4 py-3 text-center">${aksiHtml}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    async function ubahStatus(kodeTrx, statusBaru) {
+      if (!confirm(`Ubah status transaksi ${kodeTrx} menjadi "${statusBaru}"?`)) return;
+      const res = await postData("update_status_peminjaman", { kode_trx: kodeTrx, status: statusBaru });
+      if (res.status === "success") await refreshAllData();
+      else alert("Gagal memperbarui status: " + (res.message || "Coba lagi."));
+    }
+
+    async function hapusPeminjaman(kodeTrx) {
+      if (!confirm(`Yakin ingin MENGHAPUS permanen data "${kodeTrx}"?`)) return;
+      const loader = document.getElementById("global-loading");
+      loader.classList.remove("hidden");
+      const res = await postData("delete_peminjaman", { kode_trx: kodeTrx });
+      if (res.status === "success") await refreshAllData();
+      else {
+        alert("Gagal menghapus data: " + (res.message || "Coba lagi."));
+        loader.classList.add("hidden");
       }
     }
 
-    function pilihBarangCepat(namaBarang) {
-      const textarea = document.getElementById("nama_barang");
-      const barisBaru = `- ${namaBarang} (1)`;
-      textarea.value = textarea.value.trim() ? `${textarea.value.trim()}\n${barisBaru}` : barisBaru;
-      textarea.focus();
+    function renderInventaris() {
+      const tbody = document.getElementById("table-inventaris");
+      const filter = document.getElementById("filter-bisa-pinjam").value;
+      const data = filter === "ALL" ? state.inventaris : state.inventaris.filter(i => String(i.bisa_dipinjam).toUpperCase() === filter);
+
+      tbody.innerHTML = data.length === 0
+        ? `<tr><td colspan="5" class="text-center py-6 text-gray-400">Belum ada data inventaris.</td></tr>`
+        : data.map(i => `
+            <tr class="hover:bg-gray-50">
+              <td class="px-4 py-2.5 font-mono text-xs text-gray-600">${i.kode_inventaris || "-"}</td>
+              <td class="px-4 py-2.5 font-medium text-gray-800">${i.nama_barang || "-"}</td>
+              <td class="px-4 py-2.5 text-xs text-gray-600">${i.klasifikasi || "-"}</td>
+              <td class="px-4 py-2.5 text-xs">${String(i.bisa_dipinjam).toUpperCase() === "TRUE" ? '<span class="px-2 py-0.5 rounded bg-green-100 text-green-700 font-semibold">Ya</span>' : '<span class="px-2 py-0.5 rounded bg-gray-100 text-gray-600 font-semibold">Tidak</span>'}</td>
+              <td class="px-4 py-2.5 text-xs text-gray-700">${i.jml_akhir ?? i.jml_awal ?? "-"} • ${i.kondisi_akhir || i.kondisi_awal || "-"}</td>
+            </tr>`).join("");
     }
 
-    // --- Event Listeners ---
+    function renderBMHP() {
+      const tbody = document.getElementById("table-bmhp");
+      tbody.innerHTML = state.batch_obat.length === 0
+        ? `<tr><td colspan="7" class="text-center py-6 text-gray-400">Belum ada data batch obat / BMHP.</td></tr>`
+        : state.batch_obat.map(b => `
+            <tr class="hover:bg-gray-50">
+              <td class="px-4 py-2.5 font-mono text-xs">${b.id_batch || "-"}</td>
+              <td class="px-4 py-2.5 font-medium">${b.nama_obat || "-"}</td>
+              <td class="px-4 py-2.5 text-xs">${b.expired_date || "-"}</td>
+              <td class="px-4 py-2.5 text-xs">${b.asal || "-"}</td>
+              <td class="px-4 py-2.5 text-xs">${b.masuk ?? 0}</td>
+              <td class="px-4 py-2.5 text-xs">${b.keluar ?? 0}</td>
+              <td class="px-4 py-2.5 text-xs font-bold">${b.balance ?? 0}</td>
+            </tr>`).join("");
+    }
+
+    function renderBuang() {
+      const tbody = document.getElementById("table-buang");
+      tbody.innerHTML = state.buang_barang.length === 0
+        ? `<tr><td colspan="5" class="text-center py-6 text-gray-400">Belum ada data buang barang.</td></tr>`
+        : state.buang_barang.map(b => `
+            <tr class="hover:bg-gray-50">
+              <td class="px-4 py-2.5 font-medium">${b.nama_barang || "-"}</td>
+              <td class="px-4 py-2.5 font-mono text-xs">${b.no_inventaris || "-"}</td>
+              <td class="px-4 py-2.5 text-xs">${b.jumlah || "-"}</td>
+              <td class="px-4 py-2.5 text-xs">${b.alasan || "-"}</td>
+              <td class="px-4 py-2.5 text-xs">${b.link_foto ? `<a href="${b.link_foto}" target="_blank" class="text-blue-600 underline">Lihat Foto</a>` : "-"}</td>
+            </tr>`).join("");
+    }
+
+    // Toggle Sidebar Mobile & Switch Tab
+    const sidebar = document.getElementById("sidebar");
+    document.getElementById("mobile-menu-btn").addEventListener("click", () => sidebar.classList.toggle("hidden"));
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("bg-red-900", "text-white");
+        btn.classList.add("text-red-100");
+      });
+      const activeBtn = document.getElementById("nav-" + tabName);
+      activeBtn.classList.add("bg-red-900", "text-white");
+      activeBtn.classList.remove("text-red-100");
+
+      const titles = {
+        overview: "Dashboard & Alert",
+        peminjaman: "Kelola Peminjaman",
+        inventaris: "Data Inventaris (Aset)",
+        bmhp: "Habis Pakai & Obat",
+        buang: "Daftar Buang Barang"
+      };
+      document.getElementById("page-title").textContent = titles[tabName] || "Dashboard";
+      if (window.innerWidth < 768) sidebar.classList.add("hidden");
+    }
+
+    function logout() {
+      localStorage.removeItem("ksr_user");
+      showView("public");
+    }
+
+    // Inisialisasi awal
     document.addEventListener("DOMContentLoaded", () => {
-      loadCatalogData();
-
-      // Toggle link surat eksternal
-      const jenisSelect = document.getElementById("jenis");
-      const suratWrapper = document.getElementById("surat-wrapper");
-      const linkSuratInput = document.getElementById("link_surat");
-      jenisSelect.addEventListener("change", () => {
-        if (jenisSelect.value === "Eksternal") {
-          suratWrapper.classList.remove("hidden");
-          linkSuratInput.required = true;
-        } else {
-          suratWrapper.classList.add("hidden");
-          linkSuratInput.required = false;
-          linkSuratInput.value = "";
-        }
-      });
-
-      // Switch Tab
-      const tabInv = document.getElementById("tab-inventaris");
-      const tabBmhp = document.getElementById("tab-bmhp");
-      const filterKlasifikasi = document.getElementById("filter-klasifikasi");
-
-      tabInv.addEventListener("click", () => {
-        catalogState.activeTab = "inventaris";
-        tabInv.className = "px-5 py-2.5 text-sm font-bold border-b-2 border-red-700 text-red-700 whitespace-nowrap";
-        tabBmhp.className = "px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap";
-        filterKlasifikasi.classList.remove("hidden");
-        renderCatalog();
-      });
-
-      tabBmhp.addEventListener("click", () => {
-        catalogState.activeTab = "bmhp";
-        tabBmhp.className = "px-5 py-2.5 text-sm font-bold border-b-2 border-red-700 text-red-700 whitespace-nowrap";
-        tabInv.className = "px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap";
-        filterKlasifikasi.classList.add("hidden");
-        renderCatalog();
-      });
-
-      // Search & Filter
-      document.getElementById("search-input").addEventListener("input", renderCatalog);
-      filterKlasifikasi.addEventListener("change", renderCatalog);
-
-      // Submit Form Peminjaman
-      document.getElementById("borrowForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const btnSubmit = document.getElementById("btn-submit");
-        const statusEl = document.getElementById("form-status");
-
-        btnSubmit.disabled = true;
-        btnSubmit.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Mengirim Pengajuan...`;
-        statusEl.classList.add("hidden");
-
-        const payload = {
-          jenis: jenisSelect.value,
-          peminjam: document.getElementById("peminjam").value.trim(),
-          wa_pj: document.getElementById("wa_pj").value.trim(),
-          kegiatan: document.getElementById("kegiatan").value.trim(),
-          nama_barang: document.getElementById("nama_barang").value.trim(),
-          tgl_pinjam: document.getElementById("tgl_pinjam").value,
-          tgl_kembali: document.getElementById("tgl_kembali").value,
-          link_surat: linkSuratInput.value.trim() || "-"
-        };
-
-        const res = await postData("add_peminjaman", payload);
-
-        if (res.status === "success") {
-          statusEl.innerHTML = `✅ Pengajuan berhasil dikirim! Simpan Kode Transaksi kamu: <strong class="font-mono bg-white px-2 py-0.5 rounded border border-green-300">${res.kode_trx}</strong>`;
-          statusEl.className = "mt-4 text-sm text-center font-medium p-3 rounded-lg bg-green-100 text-green-800 border border-green-200";
-          e.target.reset();
-          suratWrapper.classList.add("hidden");
-        } else {
-          statusEl.textContent = `❌ Gagal mengirim pengajuan: ${res.message || "Coba lagi."}`;
-          statusEl.className = "mt-4 text-sm text-center font-medium p-3 rounded-lg bg-red-100 text-red-700 border border-red-200";
-        }
-        statusEl.classList.remove("hidden");
-
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = `<i class="fa-solid fa-paper-plane mr-1"></i> Kirim Pengajuan Peminjaman`;
-      });
-
-      // Cek Status
-      document.getElementById("btn-cek-status").addEventListener("click", async () => {
-        const kodeInput = document.getElementById("input-kode-trx").value.trim();
-        const hasilEl = document.getElementById("hasil-cek-status");
-
-        if (!kodeInput) {
-          hasilEl.innerHTML = `<span class="text-red-600">Masukkan kode transaksi terlebih dahulu.</span>`;
-          return;
-        }
-
-        hasilEl.innerHTML = `<span class="text-gray-600"><i class="fa-solid fa-circle-notch fa-spin"></i> Mencari data...</span>`;
-        const res = await checkTransactionStatus(kodeInput);
-
-        if (res.status === "success" && res.data) {
-          const d = res.data;
-          const warnaStatus = {
-            "Pending": "text-yellow-700 bg-yellow-100",
-            "Dipinjam": "text-blue-700 bg-blue-100",
-            "Selesai": "text-green-700 bg-green-100",
-            "Ditolak": "text-red-700 bg-red-100"
-          }[d.status] || "text-gray-700 bg-gray-100";
-
-          hasilEl.innerHTML = `
-            <div class="inline-block text-left bg-white border border-red-200 rounded-lg p-4 shadow-sm mt-2 max-w-md w-full">
-              <div class="flex justify-between items-center mb-2">
-                <span class="font-mono text-xs font-bold text-gray-500">${d.kode_trx}</span>
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${warnaStatus}">${d.status}</span>
-              </div>
-              <p class="text-sm font-bold text-gray-800">${d.peminjam} (${d.jenis})</p>
-              <p class="text-xs text-gray-600 mt-1"><strong>Barang:</strong> ${d.nama_barang}</p>
-              <p class="text-xs text-gray-600 mt-0.5"><strong>Tanggal:</strong> ${d.tgl_pinjam} s.d. ${d.tgl_kembali}</p>
-            </div>`;
-        } else {
-          hasilEl.innerHTML = `<span class="text-red-600">❌ ${res.message || "Kode transaksi tidak ditemukan."}</span>`;
-        }
-      });
+      refreshAllData();
+      if (localStorage.getItem("ksr_user")) {
+        showView("dashboard");
+      } else {
+        showView("public");
+      }
     });
   </script>
 </body>
