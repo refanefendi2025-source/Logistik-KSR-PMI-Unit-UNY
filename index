@@ -131,4 +131,376 @@
         <div>
           <label class="block text-sm font-semibold text-gray-700 mb-1">Nomor WhatsApp PJ <span class="text-red-600">*</span></label>
           <input type="tel" id="wa_pj" placeholder="Contoh: 081234567890"
-            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-
+            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Kegiatan / Keperluan <span class="text-red-600">*</span></label>
+          <input type="text" id="kegiatan" placeholder="Contoh: Posko Kesehatan Wisuda"
+            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required>
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Daftar Barang & Jumlah <span class="text-red-600">*</span></label>
+          <textarea id="nama_barang" rows="3" placeholder="Contoh:&#10;- HT (7 unit)&#10;- Tandu Lipat (1 unit)&#10;- Paracetamol (5 tablet)"
+            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required></textarea>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Tanggal Peminjaman <span class="text-red-600">*</span></label>
+          <input type="date" id="tgl_pinjam" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Rencana Tanggal Kembali <span class="text-red-600">*</span></label>
+          <input type="date" id="tgl_kembali" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none" required>
+        </div>
+
+        <div id="surat-wrapper" class="md:col-span-2 hidden">
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Link Surat Permohonan (Google Drive PDF/Foto) <span class="text-red-600">*</span></label>
+          <input type="url" id="link_surat" placeholder="https://drive.google.com/file/d/..."
+            class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-red-500 focus:outline-none">
+          <p class="text-xs text-gray-500 mt-1">Pastikan akses link Google Drive sudah diatur ke "Siapa saja yang memiliki link dapat melihat".</p>
+        </div>
+
+        <div class="md:col-span-2 pt-2">
+          <button type="submit" id="btn-submit" class="w-full bg-red-700 text-white py-3 rounded-lg font-bold hover:bg-red-800 transition shadow">
+            <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Pengajuan Peminjaman
+          </button>
+        </div>
+      </form>
+
+      <div id="form-status" class="mt-4 text-sm text-center font-medium hidden p-3 rounded-lg"></div>
+    </section>
+
+    <!-- Section 3: Cek Status Pengajuan -->
+    <section id="cek-status" class="bg-red-50 border border-red-200 rounded-xl p-6 text-center scroll-mt-20">
+      <h3 class="text-lg font-bold text-red-900 mb-1">Sudah Mengajukan Peminjaman?</h3>
+      <p class="text-sm text-red-700 mb-4">Cek status persetujuan pengajuan kamu menggunakan kode transaksi.</p>
+      <div class="flex flex-col sm:flex-row justify-center gap-2 max-w-md mx-auto">
+        <input type="text" id="input-kode-trx" placeholder="Masukkan Kode (contoh: TRX-202612-001)"
+          class="flex-grow border border-red-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-red-500 focus:outline-none">
+        <button id="btn-cek-status" class="bg-red-700 text-white px-5 py-2 rounded-lg text-sm font-bold hover:bg-red-800 transition">
+          Cek Status
+        </button>
+      </div>
+      <div id="hasil-cek-status" class="mt-4 text-sm font-medium"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-400 py-6 text-center text-sm mt-auto">
+    <p class="font-semibold text-gray-200">Divisi Logistik • KSR PMI Unit UNY</p>
+    <p class="text-xs mt-1">Sekretariat Student Center UNY • © 2026</p>
+  </footer>
+
+  <!-- Script Mandiri (Langsung terhubung ke Google Apps Script) -->
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbypAbiDfziLZa8QbmUAoIlbROIinmfZa3hUnrUYOXlBLdVIPDNvIfYs-BwqCMdANijRzA/exec";
+
+    let catalogState = {
+      activeTab: "inventaris",
+      inventaris: [],
+      batch_obat: []
+    };
+
+    // --- Helper API ---
+    async function getData(sheetName) {
+      try {
+        const res = await fetch(`${API_URL}?action=get&sheet=${encodeURIComponent(sheetName)}`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        const json = await res.json();
+        return json.status === "success" ? (json.data || []) : [];
+      } catch (err) {
+        console.error(`Gagal memuat ${sheetName}:`, err);
+        return [];
+      }
+    }
+
+    async function postData(action, payload = {}) {
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, ...payload })
+        });
+        return await res.json();
+      } catch (err) {
+        console.error(`Gagal POST ${action}:`, err);
+        return { status: "error", message: "Koneksi ke server Google Sheets gagal." };
+      }
+    }
+
+    async function checkTransactionStatus(kodeTrx) {
+      try {
+        const res = await fetch(`${API_URL}?action=check_status&kode=${encodeURIComponent(kodeTrx.trim())}`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        return await res.json();
+      } catch (err) {
+        return { status: "error", message: "Tidak dapat terhubung ke server Google Sheets." };
+      }
+    }
+
+    // --- Load & Render Katalog ---
+    async function loadCatalogData() {
+      const loadingEl = document.getElementById("loading");
+      const containerEl = document.getElementById("katalog-container");
+
+      try {
+        const [invData, bmhpData] = await Promise.all([
+          getData("inventaris"),
+          getData("batch_obat")
+        ]);
+
+        catalogState.inventaris = invData.filter(item =>
+          String(item.bisa_dipinjam).toUpperCase() === "TRUE"
+        );
+        catalogState.batch_obat = bmhpData.filter(item =>
+          Number(item.balance) > 0
+        );
+
+        loadingEl.classList.add("hidden");
+        renderCatalog();
+      } catch (err) {
+        loadingEl.innerHTML = `<p class="text-red-600 text-sm">Gagal memuat data dari Google Sheets. Coba muat ulang halaman.</p>`;
+        containerEl.innerHTML = "";
+      }
+    }
+
+    function renderCatalog() {
+      const container = document.getElementById("katalog-container");
+      const searchQuery = document.getElementById("search-input").value.toLowerCase().trim();
+      const filterKlasifikasi = document.getElementById("filter-klasifikasi").value;
+
+      if (catalogState.activeTab === "inventaris") {
+        let items = catalogState.inventaris;
+
+        if (filterKlasifikasi !== "ALL") {
+          items = items.filter(i => i.klasifikasi === filterKlasifikasi);
+        }
+        if (searchQuery) {
+          items = items.filter(i =>
+            String(i.nama_barang || "").toLowerCase().includes(searchQuery) ||
+            String(i.kode_inventaris || "").toLowerCase().includes(searchQuery)
+          );
+        }
+
+        if (items.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full text-center py-10 bg-white rounded-xl border border-dashed border-gray-300 text-gray-500 text-sm">
+              Tidak ada alat inventaris yang cocok dengan pencarian/filter.
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = items.map(item => {
+          const status = item.status || "Tersedia";
+          const badgeClass = status === "Tersedia"
+            ? "bg-green-100 text-green-700"
+            : status === "Dipinjam"
+              ? "bg-yellow-100 text-yellow-700"
+              : "bg-red-100 text-red-700";
+
+          return `
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-start gap-2 mb-2">
+                  <span class="text-[11px] font-mono bg-gray-100 text-gray-600 px-2 py-0.5 rounded truncate max-w-[160px]" title="${item.kode_inventaris || ''}">
+                    ${item.kode_inventaris || "-"}
+                  </span>
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${badgeClass}">
+                    ${status}
+                  </span>
+                </div>
+                <h4 class="font-bold text-gray-800 text-base">${item.nama_barang || "-"}</h4>
+                <p class="text-xs text-gray-500 mt-1">
+                  <i class="fa-solid fa-tag mr-1 text-gray-400"></i> ${item.klasifikasi || "-"}
+                </p>
+                <p class="text-xs text-gray-500 mt-0.5">
+                  <i class="fa-solid fa-circle-info mr-1 text-gray-400"></i> Kondisi: ${item.kondisi_akhir || item.kondisi_awal || "Baik"}
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-gray-100 flex justify-between items-center text-xs">
+                <span class="text-gray-600 font-medium">Jml: <strong>${item.jml_akhir || item.jml_awal || 1}</strong></span>
+                <a href="#form-pinjam" onclick="pilihBarangCepat('${String(item.nama_barang || "").replace(/'/g, "\\'")}')"
+                   class="text-red-700 font-bold hover:underline">
+                  Pinjam +
+                </a>
+              </div>
+            </div>`;
+        }).join("");
+
+      } else {
+        let items = catalogState.batch_obat;
+        if (searchQuery) {
+          items = items.filter(b =>
+            String(b.nama_obat || "").toLowerCase().includes(searchQuery) ||
+            String(b.id_batch || "").toLowerCase().includes(searchQuery)
+          );
+        }
+
+        if (items.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full text-center py-10 bg-white rounded-xl border border-dashed border-gray-300 text-gray-500 text-sm">
+              Belum ada stok obat / BMHP yang tersedia.
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = items.map(b => `
+          <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between items-start gap-2 mb-2">
+                <span class="text-[11px] font-mono bg-red-50 text-red-700 px-2 py-0.5 rounded">${b.id_batch || "OBAT"}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Stok: ${b.balance}</span>
+              </div>
+              <h4 class="font-bold text-gray-800 text-base">${b.nama_obat || "-"}</h4>
+              <p class="text-xs text-gray-500 mt-1">
+                <i class="fa-regular fa-calendar mr-1 text-gray-400"></i> Expired: ${b.expired_date || "-"}
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-gray-100 flex justify-end text-xs">
+              <a href="#form-pinjam" onclick="pilihBarangCepat('${String(b.nama_obat || "").replace(/'/g, "\\'")}')"
+                 class="text-red-700 font-bold hover:underline">
+                Minta Barang +
+              </a>
+            </div>
+          </div>`).join("");
+      }
+    }
+
+    function pilihBarangCepat(namaBarang) {
+      const textarea = document.getElementById("nama_barang");
+      const barisBaru = `- ${namaBarang} (1)`;
+      textarea.value = textarea.value.trim() ? `${textarea.value.trim()}\n${barisBaru}` : barisBaru;
+      textarea.focus();
+    }
+
+    // --- Event Listeners ---
+    document.addEventListener("DOMContentLoaded", () => {
+      loadCatalogData();
+
+      // Toggle link surat eksternal
+      const jenisSelect = document.getElementById("jenis");
+      const suratWrapper = document.getElementById("surat-wrapper");
+      const linkSuratInput = document.getElementById("link_surat");
+      jenisSelect.addEventListener("change", () => {
+        if (jenisSelect.value === "Eksternal") {
+          suratWrapper.classList.remove("hidden");
+          linkSuratInput.required = true;
+        } else {
+          suratWrapper.classList.add("hidden");
+          linkSuratInput.required = false;
+          linkSuratInput.value = "";
+        }
+      });
+
+      // Switch Tab
+      const tabInv = document.getElementById("tab-inventaris");
+      const tabBmhp = document.getElementById("tab-bmhp");
+      const filterKlasifikasi = document.getElementById("filter-klasifikasi");
+
+      tabInv.addEventListener("click", () => {
+        catalogState.activeTab = "inventaris";
+        tabInv.className = "px-5 py-2.5 text-sm font-bold border-b-2 border-red-700 text-red-700 whitespace-nowrap";
+        tabBmhp.className = "px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap";
+        filterKlasifikasi.classList.remove("hidden");
+        renderCatalog();
+      });
+
+      tabBmhp.addEventListener("click", () => {
+        catalogState.activeTab = "bmhp";
+        tabBmhp.className = "px-5 py-2.5 text-sm font-bold border-b-2 border-red-700 text-red-700 whitespace-nowrap";
+        tabInv.className = "px-5 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 whitespace-nowrap";
+        filterKlasifikasi.classList.add("hidden");
+        renderCatalog();
+      });
+
+      // Search & Filter
+      document.getElementById("search-input").addEventListener("input", renderCatalog);
+      filterKlasifikasi.addEventListener("change", renderCatalog);
+
+      // Submit Form Peminjaman
+      document.getElementById("borrowForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btnSubmit = document.getElementById("btn-submit");
+        const statusEl = document.getElementById("form-status");
+
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Mengirim Pengajuan...`;
+        statusEl.classList.add("hidden");
+
+        const payload = {
+          jenis: jenisSelect.value,
+          peminjam: document.getElementById("peminjam").value.trim(),
+          wa_pj: document.getElementById("wa_pj").value.trim(),
+          kegiatan: document.getElementById("kegiatan").value.trim(),
+          nama_barang: document.getElementById("nama_barang").value.trim(),
+          tgl_pinjam: document.getElementById("tgl_pinjam").value,
+          tgl_kembali: document.getElementById("tgl_kembali").value,
+          link_surat: linkSuratInput.value.trim() || "-"
+        };
+
+        const res = await postData("add_peminjaman", payload);
+
+        if (res.status === "success") {
+          statusEl.innerHTML = `✅ Pengajuan berhasil dikirim! Simpan Kode Transaksi kamu: <strong class="font-mono bg-white px-2 py-0.5 rounded border border-green-300">${res.kode_trx}</strong>`;
+          statusEl.className = "mt-4 text-sm text-center font-medium p-3 rounded-lg bg-green-100 text-green-800 border border-green-200";
+          e.target.reset();
+          suratWrapper.classList.add("hidden");
+        } else {
+          statusEl.textContent = `❌ Gagal mengirim pengajuan: ${res.message || "Coba lagi."}`;
+          statusEl.className = "mt-4 text-sm text-center font-medium p-3 rounded-lg bg-red-100 text-red-700 border border-red-200";
+        }
+        statusEl.classList.remove("hidden");
+
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = `<i class="fa-solid fa-paper-plane mr-1"></i> Kirim Pengajuan Peminjaman`;
+      });
+
+      // Cek Status
+      document.getElementById("btn-cek-status").addEventListener("click", async () => {
+        const kodeInput = document.getElementById("input-kode-trx").value.trim();
+        const hasilEl = document.getElementById("hasil-cek-status");
+
+        if (!kodeInput) {
+          hasilEl.innerHTML = `<span class="text-red-600">Masukkan kode transaksi terlebih dahulu.</span>`;
+          return;
+        }
+
+        hasilEl.innerHTML = `<span class="text-gray-600"><i class="fa-solid fa-circle-notch fa-spin"></i> Mencari data...</span>`;
+        const res = await checkTransactionStatus(kodeInput);
+
+        if (res.status === "success" && res.data) {
+          const d = res.data;
+          const warnaStatus = {
+            "Pending": "text-yellow-700 bg-yellow-100",
+            "Dipinjam": "text-blue-700 bg-blue-100",
+            "Selesai": "text-green-700 bg-green-100",
+            "Ditolak": "text-red-700 bg-red-100"
+          }[d.status] || "text-gray-700 bg-gray-100";
+
+          hasilEl.innerHTML = `
+            <div class="inline-block text-left bg-white border border-red-200 rounded-lg p-4 shadow-sm mt-2 max-w-md w-full">
+              <div class="flex justify-between items-center mb-2">
+                <span class="font-mono text-xs font-bold text-gray-500">${d.kode_trx}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${warnaStatus}">${d.status}</span>
+              </div>
+              <p class="text-sm font-bold text-gray-800">${d.peminjam} (${d.jenis})</p>
+              <p class="text-xs text-gray-600 mt-1"><strong>Barang:</strong> ${d.nama_barang}</p>
+              <p class="text-xs text-gray-600 mt-0.5"><strong>Tanggal:</strong> ${d.tgl_pinjam} s.d. ${d.tgl_kembali}</p>
+            </div>`;
+        } else {
+          hasilEl.innerHTML = `<span class="text-red-600">❌ ${res.message || "Kode transaksi tidak ditemukan."}</span>`;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
